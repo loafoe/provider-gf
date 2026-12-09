@@ -117,6 +117,16 @@ func Setup(mgr ctrl.Manager, o controller.Options) error {
 		Complete(ratelimiter.NewReconciler(name, r, o.GlobalRateLimiter))
 }
 
+// SetupGated adds a controller that reconciles DataSource managed resources with safe-start support.
+func SetupGated(mgr ctrl.Manager, o controller.Options) error {
+	o.Gate.Register(func() {
+		if err := Setup(mgr, o); err != nil {
+			panic(errors.Wrap(err, "cannot setup DataSource controller"))
+		}
+	}, v1alpha1.DataSourceGroupVersionKind)
+	return nil
+}
+
 // connector is expected to produce an ExternalClient when its Connect method is called.
 type connector struct {
 	kube  client.Client

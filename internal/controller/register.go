@@ -60,3 +60,29 @@ func Setup(mgr ctrl.Manager, o controller.Options) error {
 	}
 	return nil
 }
+
+// SetupGated creates all Grafana controllers with safe-start support and adds
+// them to the supplied manager.
+func SetupGated(mgr ctrl.Manager, o controller.Options) error {
+	for _, setup := range []func(ctrl.Manager, controller.Options) error{
+		config.Setup,
+		contactpoint.SetupGated,
+		dashboard.SetupGated,
+		dashboardpermission.SetupGated,
+		datasource.SetupGated,
+		folder.SetupGated,
+		folderpermission.SetupGated,
+		librarypanel.SetupGated,
+		notificationpolicy.SetupGated,
+		organization.SetupGated,
+		rulegroup.SetupGated,
+		team.SetupGated,
+		teammember.SetupGated,
+		teampreference.SetupGated,
+	} {
+		if err := setup(mgr, o); err != nil {
+			return err
+		}
+	}
+	return nil
+}

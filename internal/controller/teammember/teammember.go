@@ -98,6 +98,16 @@ func Setup(mgr ctrl.Manager, o controller.Options) error {
 		Complete(ratelimiter.NewReconciler(name, r, o.GlobalRateLimiter))
 }
 
+// SetupGated adds a controller that reconciles TeamMember managed resources with safe-start support.
+func SetupGated(mgr ctrl.Manager, o controller.Options) error {
+	o.Gate.Register(func() {
+		if err := Setup(mgr, o); err != nil {
+			panic(errors.Wrap(err, "cannot setup TeamMember controller"))
+		}
+	}, v1alpha1.TeamMemberGroupVersionKind)
+	return nil
+}
+
 type connector struct {
 	kube  client.Client
 	usage *resource.ProviderConfigUsageTracker

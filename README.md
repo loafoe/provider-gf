@@ -16,6 +16,36 @@ This provider is built for **Crossplane v2** and uses namespaced resources only.
 - **TeamPreference** (`oss.gf.m.crossplane.io/v1alpha1`) - Manage a team's theme, timezone and home dashboard
 - **Config** (`oss.gf.m.crossplane.io/v1alpha1`) - Manage Grafana provider configuration (organization ID, default folder, timezone, theme)
 
+## Installing only the kinds you use
+
+The provider declares Crossplane's `safe-start` capability. By default Crossplane
+activates every kind, as before. A cluster that starts Crossplane with
+`provider.defaultActivations` set to an empty list gets only the kinds a
+`ManagedResourceActivationPolicy` names, and each controller starts once the CRD
+of its kind exists:
+
+```yaml
+apiVersion: apiextensions.crossplane.io/v1alpha1
+kind: ManagedResourceActivationPolicy
+metadata:
+  name: gf
+spec:
+  activate:
+    - dashboards.oss.gf.m.crossplane.io
+    - datasources.oss.gf.m.crossplane.io
+    - folders.oss.gf.m.crossplane.io
+    - dashboardpermissions.oss.gf.m.crossplane.io
+    - folderpermissions.oss.gf.m.crossplane.io
+    - librarypanels.oss.gf.m.crossplane.io
+    - organizations.oss.gf.m.crossplane.io
+    - teams.oss.gf.m.crossplane.io
+    - teammembers.oss.gf.m.crossplane.io
+    - teampreferences.oss.gf.m.crossplane.io
+    - contactpoints.alerting.gf.m.crossplane.io
+    - notificationpolicies.alerting.gf.m.crossplane.io
+    - rulegroups.alerting.gf.m.crossplane.io
+```
+
 ## Installation
 
 Install the provider into your Crossplane cluster:
